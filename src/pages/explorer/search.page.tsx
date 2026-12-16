@@ -58,6 +58,8 @@ const UnstyledTable = () => {
         ? parseInt(router.query?.rowsPerPage as string, 10)
         : 25,
       text: (router.query?.text as string) ?? '',
+      // Only toilets that are still active unless `?active=false` is given
+      active: router.query?.active !== 'false',
     };
   }, [router]);
 
@@ -110,7 +112,7 @@ const UnstyledTable = () => {
   const { data } = useSearchLoosQuery({
     variables: {
       filters: {
-        active: true,
+        active: initialFilters.active,
         fromDate: initialFilters.fromDate ?? undefined,
         toDate: initialFilters.toDate ?? undefined,
         text: initialFilters.text ?? undefined,
@@ -195,6 +197,21 @@ const UnstyledTable = () => {
           >
             <option value={SortOrder.NewestFirst}>Newest First</option>
             <option value={SortOrder.OldestFirst}>Oldest First</option>
+          </select>
+        </OptionLabel>
+        <OptionLabel>
+          Status
+          <select
+            value={appliedFilters.active === false ? 'removed' : 'active'}
+            onChange={(e) =>
+              setAppliedFilters({
+                ...appliedFilters,
+                active: e.target.value !== 'removed',
+              })
+            }
+          >
+            <option value="active">Active</option>
+            <option value="removed">Removed</option>
           </select>
         </OptionLabel>
         <OptionLabel>
